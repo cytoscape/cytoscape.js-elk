@@ -267,7 +267,7 @@ const supportsRoundSegments = function (cy) {
 const makeGraph = function (nodes, edges, options) {
   const elkNodes = [];
   const elkEdges = [];
-  const elkEleLookup = {};
+  const elkEleLookup = Object.create(null);
   const graph = {
     id: 'root',
     children: [],

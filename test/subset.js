@@ -64,3 +64,18 @@ test('ignores edges to nodes outside the layout', { timeout: 5000 }, async t => 
   assert.deepEqual(cy.$id('c').position(), { x: 500, y: 500 });
   assert.equal(cy.$id('bc').style('curve-style'), curveStyle);
 });
+
+test('ignores outside nodes whose ids are Object.prototype keys', { timeout: 5000 }, async t => {
+  const cy = graph(t, [
+    { data: { id: 'constructor' }, position: { x: 500, y: 500 } },
+    { data: { id: 'a' } },
+    { data: { id: 'b' } },
+    { data: { id: 'ab', source: 'a', target: 'b' } },
+    { data: { id: 'ca', source: 'constructor', target: 'a' } },
+  ]);
+
+  await run(cy.$('#a, #b, #ab, #ca'));
+
+  assert.notDeepEqual(cy.$id('a').position(), cy.$id('b').position());
+  assert.deepEqual(cy.$id('constructor').position(), { x: 500, y: 500 });
+});
