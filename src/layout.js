@@ -14,7 +14,7 @@ const getPos = function (ele, options) {
     y: k.y,
   };
 
-  while (parent.nonempty()) {
+  while (parent.nonempty() && options.eles.has(parent)) {
     const kp = parent.scratch('elk');
     p.x += kp.x;
     p.y += kp.y;
@@ -267,7 +267,7 @@ const supportsRoundSegments = function (cy) {
 const makeGraph = function (nodes, edges, options) {
   const elkNodes = [];
   const elkEdges = [];
-  const elkEleLookup = {};
+  const elkEleLookup = Object.create(null);
   const graph = {
     id: 'root',
     children: [],
@@ -287,6 +287,11 @@ const makeGraph = function (nodes, edges, options) {
   // map all edges
   for (let i = 0; i < edges.length; i++) {
     const e = edges[i];
+
+    if (!elkEleLookup[e.data('source')] || !elkEleLookup[e.data('target')]) {
+      continue;
+    }
+
     const k = makeEdge(e, options);
 
     elkEdges.push(k);
@@ -298,13 +303,11 @@ const makeGraph = function (nodes, edges, options) {
   for (let i = 0; i < elkNodes.length; i++) {
     const k = elkNodes[i];
     const n = k._cyEle;
+    const parentK = n.isChild() ? elkEleLookup[n.parent().id()] : null;
 
-    if (!n.isChild()) {
+    if (!parentK) {
       graph.children.push(k);
     } else {
-      const parent = n.parent();
-      const parentK = elkEleLookup[parent.id()];
-
       const children = (parentK.children = parentK.children || []);
 
       children.push(k);
